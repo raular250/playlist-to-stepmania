@@ -61,6 +61,22 @@ python playlist_to_stepmania.py "URL" --out mi_lista --no-open
 python playlist_to_stepmania.py "URL" --download-audio
 ```
 
+## Web local (introducir la URL desde el navegador)
+
+Si prefieres pegar la URL en un campo de texto en lugar de pasarla por línea de
+comandos, hay una web local que usa solo la librería estándar de Python
+(`http.server`, **sin dependencias extra**):
+
+```bash
+python server.py                 # arranca en http://localhost:8000
+python server.py --port 9000     # otro puerto
+python server.py --no-open       # no abrir el navegador automáticamente
+```
+
+Se abre un formulario, pegas la URL de la playlist, pulsas **Buscar** y te
+muestra la tabla con los enlaces de búsqueda de cada canción. Para parar el
+servidor, pulsa `Ctrl+C`.
+
 ## Cómo jugar las canciones encontradas
 
 1. Abre el informe HTML y pulsa los botones de búsqueda de cada canción.

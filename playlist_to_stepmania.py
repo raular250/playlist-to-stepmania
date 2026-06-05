@@ -186,7 +186,8 @@ def write_csv(songs: list[dict], path: Path) -> None:
             w.writerow(s)
 
 
-def write_html(songs: list[dict], path: Path, playlist_url: str) -> None:
+def render_rows(songs: list[dict]) -> str:
+    """Genera el HTML de las filas <tr> de la tabla de canciones."""
     def esc(x: str) -> str:
         return html.escape(x or "")
 
@@ -207,35 +208,43 @@ def write_html(songs: list[dict], path: Path, playlist_url: str) -> None:
             <a class="btn gg"  href="{esc(s['google'])}" target="_blank">Google</a>
           </td>
         </tr>""")
+    return "".join(rows)
 
+
+# Estilos compartidos entre el informe estatico y la web (http.server).
+REPORT_CSS = """
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, Segoe UI, sans-serif; margin: 0; background:#121316; color:#e7e7ea; }
+  header { padding: 20px 24px; background:#1b1d22; border-bottom:1px solid #2a2d34; }
+  header h1 { margin:0 0 6px; font-size:20px; }
+  header p { margin:0; color:#9aa0ad; font-size:13px; }
+  header a { color:#7db4ff; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:10px 14px; border-bottom:1px solid #23262c; vertical-align:top; }
+  .num { color:#6a6f7a; width:42px; text-align:right; font-variant-numeric:tabular-nums; }
+  .title { font-size:15px; }
+  .artist { color:#cfa6ff; }
+  .feat { color:#8a8f99; font-size:12px; }
+  .raw { color:#6a6f7a; font-size:11px; margin-top:3px; }
+  .links { white-space:nowrap; }
+  .btn { display:inline-block; margin:2px 4px 2px 0; padding:5px 10px; border-radius:6px;
+          font-size:12px; text-decoration:none; color:#fff; }
+  .yt  { background:#c4302b; }
+  .ziv { background:#2f6fed; }
+  .smo { background:#1f9d57; }
+  .gg  { background:#444b57; }
+  .btn:hover { filter:brightness(1.15); }
+  tbody tr:hover { background:#171a1f; }
+"""
+
+
+def write_html(songs: list[dict], path: Path, playlist_url: str) -> None:
+    esc = lambda x: html.escape(x or "")
     doc = f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playlist -> StepMania ({len(songs)} canciones)</title>
-<style>
-  :root {{ color-scheme: dark; }}
-  body {{ font-family: system-ui, Segoe UI, sans-serif; margin: 0; background:#121316; color:#e7e7ea; }}
-  header {{ padding: 20px 24px; background:#1b1d22; border-bottom:1px solid #2a2d34; }}
-  header h1 {{ margin:0 0 6px; font-size:20px; }}
-  header p {{ margin:0; color:#9aa0ad; font-size:13px; }}
-  header a {{ color:#7db4ff; }}
-  table {{ width:100%; border-collapse:collapse; }}
-  td {{ padding:10px 14px; border-bottom:1px solid #23262c; vertical-align:top; }}
-  .num {{ color:#6a6f7a; width:42px; text-align:right; font-variant-numeric:tabular-nums; }}
-  .title {{ font-size:15px; }}
-  .artist {{ color:#cfa6ff; }}
-  .feat {{ color:#8a8f99; font-size:12px; }}
-  .raw {{ color:#6a6f7a; font-size:11px; margin-top:3px; }}
-  .links {{ white-space:nowrap; }}
-  .btn {{ display:inline-block; margin:2px 4px 2px 0; padding:5px 10px; border-radius:6px;
-          font-size:12px; text-decoration:none; color:#fff; }}
-  .yt  {{ background:#c4302b; }}
-  .ziv {{ background:#2f6fed; }}
-  .smo {{ background:#1f9d57; }}
-  .gg  {{ background:#444b57; }}
-  .btn:hover {{ filter:brightness(1.15); }}
-  tbody tr:hover {{ background:#171a1f; }}
-</style></head>
+<style>{REPORT_CSS}</style></head>
 <body>
 <header>
   <h1>Playlist &rarr; StepMania &middot; {len(songs)} canciones</h1>
@@ -244,7 +253,7 @@ def write_html(songs: list[dict], path: Path, playlist_url: str) -> None:
      extraelo en <code>StepMania/Songs/</code> y a jugar.</p>
 </header>
 <table><tbody>
-{''.join(rows)}
+{render_rows(songs)}
 </tbody></table>
 </body></html>"""
     path.write_text(doc, encoding="utf-8")
